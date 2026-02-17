@@ -94,12 +94,34 @@ Then describe what you want to do in natural language. Examples:
 | Enums | Yes | | | VAT rates, units, currencies |
 | Changelogs | Yes | | | 7-day window |
 
-## Security
+## Disclaimer
+
+This software is provided **"as is"**, without warranty of any kind. It is a technical interface to the Pennylane API and does **not** constitute accounting, tax, legal, or financial advice.
+
+The author(s) and contributors shall **not be held liable** for any direct, indirect, incidental, or consequential damages arising from the use of this software, including but not limited to:
+- Errors in accounting entries, invoices, or financial data
+- Data loss or corruption
+- Non-compliance with applicable regulations
+- Financial losses of any kind
+
+**You are solely responsible** for:
+- Verifying all operations performed through this skill before and after execution
+- Ensuring compliance with your local accounting standards and tax regulations
+- Maintaining proper backups of your accounting data
+- Consulting a qualified professional (expert-comptable, CPA, or equivalent) for accounting decisions
+
+Use of the Pennylane sandbox environment is strongly recommended for testing before operating on production data.
+
+## Security & Safety
 
 - API key is read from an **environment variable** (`PENNYLANE_API_KEY`), never hardcoded
-- All **write operations require user confirmation** before execution
-- Invoice **finalization requires explicit approval** (it's irreversible)
-- The JSON payload is **shown to the user** before any POST/PUT request
+- The API key is **never stored, logged, or displayed** by the skill
+- All **write operations require explicit user confirmation** before execution
+- **Deletions are never performed** without unambiguous user request naming the specific resource
+- Invoice **finalization requires explicit approval** (it's irreversible in Pennylane)
+- The full JSON payload is **shown to the user** before any POST/PUT/DELETE request
+- **Bulk operations** require listing all items and explicit batch approval
+- Unusual amounts (> 10,000) are **flagged** before execution
 - No data is stored or cached by the skill
 
 ## Accounting Rules
