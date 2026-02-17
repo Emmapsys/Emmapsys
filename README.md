@@ -1,4 +1,6 @@
-# Pennylane Skill for Claude Code
+# Pennylane Skill for Claude Code (Beta)
+
+> **Beta**: This skill is under active development. We strongly recommend using it with a [Pennylane sandbox environment](#sandbox-testing) before operating on production data. If you encounter any issue, please [open an issue](https://gitlab.com/baptistebca/pennylane-claude-skill/-/issues).
 
 Interact with the [Pennylane](https://www.pennylane.com) accounting API v2 directly from [Claude Code](https://docs.anthropic.com/en/docs/claude-code). Create invoices, manage customers and suppliers, query ledger entries, reconcile transactions, and more through natural language.
 
