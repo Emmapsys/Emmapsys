@@ -23,11 +23,12 @@ At the beginning of each session, run these checks **in order** before doing any
 
 Read `reference/api-version.md` metadata, then:
 
-1. Call the `/me` endpoint to verify auth works:
+1. Call the `/me` endpoint to verify auth works. **Important**: Pennylane may return HTTP 200 even when auth fails, so always check the JSON body, not the HTTP status code:
    ```bash
-   curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+   curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
      "https://app.pennylane.com/api/external/v2/me"
    ```
+   Parse the JSON response: if it contains `"status": 401` or `"error"`, auth has failed. If it contains a `"user"` object, auth is OK.
 2. Fetch the changelog page to check for API updates:
    ```bash
    curl -s "https://pennylane.readme.io/changelog" | head -c 5000
@@ -95,8 +96,8 @@ Read the `rule_name`, `rule_version`, and `last_updated` metadata, then ask:
 Before any operation, verify authentication:
 
 ```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/me" | jq .
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  "https://app.pennylane.com/api/external/v2/me") && echo "$response" | jq .
 ```
 
 If `PENNYLANE_API_KEY` is not set, tell the user:
@@ -137,40 +138,50 @@ All paths are relative to `https://app.pennylane.com/api/external/v2`.
 
 ## curl Patterns
 
+**Important**: Never pipe `curl` directly to `jq` (`curl ... | jq .`). The Pennylane API (behind Cloudflare) can return corrupted responses when piped directly. Always capture the response in a variable first:
+
+```bash
+# CORRECT - capture then format
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" "https://...") && echo "$response" | jq .
+
+# WRONG - direct pipe causes auth errors
+curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" "https://..." | jq .
+```
+
 ### List resources (with pagination)
 ```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/{resource}?limit=50" | jq .
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  "https://app.pennylane.com/api/external/v2/{resource}?limit=50") && echo "$response" | jq .
 ```
 
 ### Get single resource
 ```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/{resource}/{id}" | jq .
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  "https://app.pennylane.com/api/external/v2/{resource}/{id}") && echo "$response" | jq .
 ```
 
 ### Create resource
 ```bash
-curl -s -X POST \
+response=$(curl -s -X POST \
   -H "Authorization: Bearer $PENNYLANE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ ... }' \
-  "https://app.pennylane.com/api/external/v2/{resource}" | jq .
+  "https://app.pennylane.com/api/external/v2/{resource}") && echo "$response" | jq .
 ```
 
 ### Update resource
 ```bash
-curl -s -X PUT \
+response=$(curl -s -X PUT \
   -H "Authorization: Bearer $PENNYLANE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ ... }' \
-  "https://app.pennylane.com/api/external/v2/{resource}/{id}" | jq .
+  "https://app.pennylane.com/api/external/v2/{resource}/{id}") && echo "$response" | jq .
 ```
 
 ### Filter resources
 ```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/{resource}?filter=%5B%7B%22field%22%3A%22name%22%2C%22operator%22%3A%22eq%22%2C%22value%22%3A%22ACME%22%7D%5D" | jq .
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  "https://app.pennylane.com/api/external/v2/{resource}?filter=%5B%7B%22field%22%3A%22name%22%2C%22operator%22%3A%22eq%22%2C%22value%22%3A%22ACME%22%7D%5D") && echo "$response" | jq .
 ```
 
 The `filter` parameter is URL-encoded JSON: `[{"field":"name","operator":"eq","value":"ACME"}]`
@@ -178,12 +189,12 @@ The `filter` parameter is URL-encoded JSON: `[{"field":"name","operator":"eq","v
 ### Paginate through all results
 ```bash
 # First page
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/{resource}?limit=100" | jq .
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  "https://app.pennylane.com/api/external/v2/{resource}?limit=100") && echo "$response" | jq .
 
 # Next pages: use next_cursor from previous response
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/{resource}?limit=100&cursor={next_cursor}" | jq .
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  "https://app.pennylane.com/api/external/v2/{resource}?limit=100&cursor={next_cursor}") && echo "$response" | jq .
 ```
 
 Continue while `has_more` is `true`. Inform the user of total progress.
@@ -278,7 +289,7 @@ Always show error messages to the user with context.
 
 ### Best practices
 5. **Display monetary amounts** clearly formatted with currency symbol and two decimals.
-6. **Pipe curl output through `jq`** for readable formatting.
+6. **Format output with `jq`** but never pipe curl directly — always capture in a variable first (see curl Patterns).
 7. When paginating large datasets, inform the user of progress and ask if they want to continue.
 8. If an operation seems unusual (large amounts, duplicate entries, weekend dates, future dates), flag it to the user.
 9. **Never assume default values** for critical fields (amounts, VAT rates, dates, account numbers). Always ask.
