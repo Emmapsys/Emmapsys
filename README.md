@@ -110,19 +110,17 @@ We strongly recommend running this skill with a **local model via Ollama**, whic
 
 ## Disclaimer
 
-This software is provided **"as is"**, without warranty of any kind. It is a technical interface to the Pennylane API and does **not** constitute accounting, tax, legal, or financial advice.
+This software is provided **"as is"**, without warranty of any kind. It is a **technical interface** to the Pennylane API and does **not** constitute accounting, tax, legal, or financial advice. It does not replace a qualified accountant.
 
-The author(s) and contributors shall **not be held liable** for any direct, indirect, incidental, or consequential damages arising from the use of this software, including but not limited to:
-- Errors in accounting entries, invoices, or financial data
-- Data loss or corruption
-- Non-compliance with applicable regulations
-- Financial losses of any kind
+The author(s) and contributors shall **not be held liable** for any damages arising from the use of this software, including errors in accounting entries, data loss, regulatory non-compliance, or financial losses of any kind.
 
 **You are solely responsible** for:
-- Verifying all operations performed through this skill before and after execution
+- Verifying all operations before and after execution
 - Ensuring compliance with your local accounting standards and tax regulations
-- Maintaining proper backups of your accounting data
+- Ensuring that any data sent to your LLM provider complies with applicable data protection laws (GDPR, etc.)
 - Consulting a qualified professional (expert-comptable, CPA, or equivalent) for accounting decisions
+
+> **Important**: When used with cloud-hosted models, your accounting data (customer names, invoice amounts, bank transactions, etc.) is transmitted to the LLM provider's servers. For production data, use a [local model](#data-privacy-use-local-models). See the full **[Disclaimer / Avertissement juridique](DISCLAIMER.md)** for details (available in French and English).
 
 Use of the Pennylane sandbox environment is strongly recommended for testing before operating on production data.
 
