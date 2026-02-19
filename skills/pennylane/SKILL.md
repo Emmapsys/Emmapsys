@@ -114,6 +114,52 @@ If `PENNYLANE_API_KEY` is not set, tell the user:
 - **Create dependencies first**: create customer before referencing in invoice, upload file before referencing as attachment
 - **Content-Type**: `application/json` for POST/PUT requests
 
+## Business Logic
+
+When answering analytical or reporting questions, **think like a management controller** (contrôleur de gestion). The user expects business-relevant results, not raw database dumps. Apply these defaults systematically:
+
+### Monetary amounts: HT by default
+
+- **Always use HT** (before tax / `currency_amount_before_tax`) for analysis, rankings, comparisons, and reports
+- Only use TTC (including tax / `amount`) if the user explicitly asks for it, or if the context requires it (e.g. cash flow, customer balance due, payment matching)
+- When displaying amounts, always specify **HT** or **TTC** so there is no ambiguity
+
+### Smart filtering: exclude non-business data
+
+When the user asks an analytical question (rankings, totals, trends, comparisons), automatically exclude:
+- **Draft invoices** (`draft: true`) — not yet validated, not part of revenue
+- **Incomplete invoices** (`status: "incomplete"`) — missing data, not actionable
+- **Archived customers/suppliers** (name starting with `ARCHIVE`) — unless explicitly requested
+
+If these exclusions change the result significantly, mention it briefly (e.g. "hors brouillons, 208 factures retenues").
+
+### Interpret intent, not just words
+
+Before querying the API, reason about what the user actually needs from a business standpoint:
+
+| User says | Business interpretation |
+|-----------|----------------------|
+| "mon plus gros client" | Client with highest total invoiced amount (HT), finalized invoices only |
+| "CA du mois" | Revenue for the period = sum of finalized customer invoices (HT), by invoice date |
+| "factures en retard" | Finalized, unpaid invoices past their deadline (`status: "late"`) |
+| "top produits" | Products ranked by total invoiced quantity or revenue (HT) |
+| "marge par client" | Requires revenue (customer invoices HT) minus costs (supplier invoices HT) if attributable |
+| "balance client" | Outstanding amount = remaining_amount (TTC, since this is what the client owes) |
+| "trésorerie" | Cash position = bank account balances + matched transactions (TTC) |
+
+### Period awareness
+
+- If the user doesn't specify a period, ask which period they want — don't default to "all time" for large datasets
+- For fiscal queries, align with the company's fiscal year (check fiscal year settings if available)
+- When showing trends, use consistent periods (monthly, quarterly) and label them clearly
+
+### Display conventions
+
+- Format amounts with thousands separator and 2 decimals (e.g. `152 400,00 €`)
+- Always show the unit (HT/TTC) next to amounts
+- For rankings, include both the amount and the count (number of invoices, transactions, etc.)
+- Use tables for comparisons, bullet points for single results
+
 ## Available Resources
 
 | Resource | List | Get | Create | Update | Special |
