@@ -163,6 +163,12 @@ Contributions are welcome! Please:
 3. Test your changes with the Pennylane sandbox
 4. Submit a pull request
 
+## Support
+
+If you find this skill useful, you can support the project on [Liberapay](https://liberapay.com/StackGuide).
+
+[![Donate using Liberapay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/StackGuide)
+
 ## License
 
 [AGPL-3.0](LICENSE)
