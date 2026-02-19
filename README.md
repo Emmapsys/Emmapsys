@@ -4,12 +4,6 @@
 
 Interact with the [Pennylane](https://www.pennylane.com) accounting API v2 directly from [Claude Code](https://docs.anthropic.com/en/docs/claude-code). Create invoices, manage customers and suppliers, query ledger entries, reconcile transactions, and more through natural language.
 
-## Getting Started (Video)
-
-New to Claude Code or not comfortable with git? This video walks you through the full setup:
-
-[![Getting Started with the Pennylane Skill](https://img.youtube.com/vi/TPBhkprmSGs/maxresdefault.jpg)](https://youtu.be/TPBhkprmSGs)
-
 ## Features
 
 - Full coverage of Pennylane API v2 endpoints
@@ -30,6 +24,8 @@ New to Claude Code or not comfortable with git? This video walks you through the
 - `pdftotext` for accounting rules import (`brew install poppler` on macOS, `apt install poppler-utils` on Linux)
 
 ## Installation
+
+> New to Claude Code or not comfortable with git? Watch the [getting started video](https://youtu.be/TPBhkprmSGs).
 
 ### 1. Clone the repository
 
