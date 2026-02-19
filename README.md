@@ -96,6 +96,18 @@ Then describe what you want to do in natural language. Examples:
 | Enums | Yes | | | VAT rates, units, currencies |
 | Changelogs | Yes | | | 7-day window |
 
+## Data Privacy: Use Local Models
+
+**Your accounting data is sensitive.** Customer names, invoice amounts, bank transactions, and ledger entries should not be sent to cloud-hosted LLMs in a production context.
+
+We strongly recommend running this skill with a **local model via Ollama**, which keeps all your data on your machine:
+
+1. [Set up Ollama with Claude Code](https://docs.ollama.com/integrations/claude-code)
+2. Use a capable model (e.g. `qwen2.5-coder`, `deepseek-coder`, or similar)
+3. Your accounting data never leaves your computer
+
+> **Testing with Anthropic models (Claude)?** You can use Claude Code with Anthropic's cloud models for evaluation or demo purposes, but only on a **Pennylane sandbox environment** — never on production accounting data. See [Sandbox Testing](#sandbox-testing) below.
+
 ## Disclaimer
 
 This software is provided **"as is"**, without warranty of any kind. It is a technical interface to the Pennylane API and does **not** constitute accounting, tax, legal, or financial advice.
