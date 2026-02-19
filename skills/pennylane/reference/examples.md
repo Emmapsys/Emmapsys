@@ -266,22 +266,25 @@ curl -s -X POST \
 
 ### List chart of accounts
 ```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/ledger_accounts?limit=100" | jq .
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  -H "X-Use-2026-API-Changes: true" \
+  "https://app.pennylane.com/api/external/v2/ledger_accounts?limit=100") && echo "$response" | jq .
 ```
 
 ### Find accounts starting with 411 (customer receivables)
 ```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/ledger_accounts?filter=%5B%7B%22field%22%3A%22number%22%2C%22operator%22%3A%22start_with%22%2C%22value%22%3A%22411%22%7D%5D" | jq .
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  -H "X-Use-2026-API-Changes: true" \
+  "https://app.pennylane.com/api/external/v2/ledger_accounts?filter=%5B%7B%22field%22%3A%22number%22%2C%22operator%22%3A%22start_with%22%2C%22value%22%3A%22411%22%7D%5D") && echo "$response" | jq .
 ```
 
 Filter decoded: `[{"field":"number","operator":"start_with","value":"411"}]`
 
 ### Find revenue accounts (class 7)
 ```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/ledger_accounts?filter=%5B%7B%22field%22%3A%22number%22%2C%22operator%22%3A%22start_with%22%2C%22value%22%3A%227%22%7D%5D" | jq .
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  -H "X-Use-2026-API-Changes: true" \
+  "https://app.pennylane.com/api/external/v2/ledger_accounts?filter=%5B%7B%22field%22%3A%22number%22%2C%22operator%22%3A%22start_with%22%2C%22value%22%3A%227%22%7D%5D") && echo "$response" | jq .
 ```
 
 ---
@@ -290,8 +293,9 @@ curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
 
 ### List recent entries
 ```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/ledger_entries?limit=50" | jq .
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  -H "X-Use-2026-API-Changes: true" \
+  "https://app.pennylane.com/api/external/v2/ledger_entries?limit=50") && echo "$response" | jq .
 ```
 
 ### Create a journal entry
@@ -349,34 +353,6 @@ curl -s -X POST \
 ```bash
 curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
   "https://app.pennylane.com/api/external/v2/bank_accounts" | jq .
-```
-
----
-
-## Enums
-
-### Get all VAT rates
-```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/enums/vat_rates" | jq .
-```
-
-### Get all units
-```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/enums/units" | jq .
-```
-
-### Get all currencies
-```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/enums/currencies" | jq .
-```
-
-### Get all countries
-```bash
-curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
-  "https://app.pennylane.com/api/external/v2/enums/countries" | jq .
 ```
 
 ---

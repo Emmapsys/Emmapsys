@@ -4,6 +4,12 @@
 
 Interact with the [Pennylane](https://www.pennylane.com) accounting API v2 directly from [Claude Code](https://docs.anthropic.com/en/docs/claude-code). Create invoices, manage customers and suppliers, query ledger entries, reconcile transactions, and more through natural language.
 
+## Getting Started (Video)
+
+New to Claude Code or not comfortable with git? This video walks you through the full setup:
+
+[![Getting Started with the Pennylane Skill](https://img.youtube.com/vi/TPBhkprmSGs/maxresdefault.jpg)](https://youtu.be/TPBhkprmSGs)
+
 ## Features
 
 - Full coverage of Pennylane API v2 endpoints
@@ -93,7 +99,6 @@ Then describe what you want to do in natural language. Examples:
 | Bank Accounts | Yes | | | |
 | Categories | Yes | Yes | Yes | |
 | File Attachments | Yes | Upload | | |
-| Enums | Yes | | | VAT rates, units, currencies |
 | Changelogs | Yes | | | 7-day window |
 
 ## Data Privacy: Use Local Models

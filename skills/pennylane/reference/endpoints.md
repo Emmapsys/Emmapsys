@@ -351,6 +351,8 @@ Convert a quote to a customer invoice.
 
 ## Ledger Accounts
 
+> **Required header** (until April 8, 2026): `-H "X-Use-2026-API-Changes: true"` for cursor-based pagination.
+
 ### GET /ledger_accounts
 List chart of accounts.
 
@@ -393,6 +395,8 @@ Update a ledger account.
 ---
 
 ## Ledger Entries
+
+> **Required header** (until April 8, 2026): `-H "X-Use-2026-API-Changes: true"` for cursor-based pagination.
 
 ### GET /ledger_entries
 List journal entries.
@@ -438,6 +442,8 @@ Create a journal entry with balanced debit/credit lines.
 ---
 
 ## Journals
+
+> **Required header** (until April 8, 2026): `-H "X-Use-2026-API-Changes: true"` for cursor-based pagination.
 
 ### GET /journals
 List journals.
@@ -527,22 +533,6 @@ Upload a file.
 
 ---
 
-## Enums
-
-### GET /enums/vat_rates
-List all available VAT rate codes.
-
-### GET /enums/units
-List available unit types.
-
-### GET /enums/currencies
-List available currencies.
-
-### GET /enums/countries
-List available country codes.
-
----
-
 ## Changelogs
 
 ### GET /changelogs/customer_invoices
@@ -606,6 +596,8 @@ Generate analytical general ledger export.
 ---
 
 ## Fiscal Years
+
+> **Required header** (until April 8, 2026): `-H "X-Use-2026-API-Changes: true"` for cursor-based pagination.
 
 ### GET /fiscal_years
 List fiscal years.

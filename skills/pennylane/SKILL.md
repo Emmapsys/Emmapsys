@@ -110,6 +110,7 @@ If `PENNYLANE_API_KEY` is not set, tell the user:
 - **Dates**: `YYYY-MM-DD` format
 - **IDs**: Pennylane internal IDs only (integers)
 - **Pagination**: cursor-based. Use `limit` (max 100) and `cursor` params. Response has `items`, `has_more`, `next_cursor`
+- **Ledger pagination header**: Until April 8, 2026, all ledger-related GET endpoints require the header `X-Use-2026-API-Changes: true` to enable cursor-based pagination. Without it, these endpoints will not work correctly. Affected endpoints: journals, ledger_accounts, ledger_entries, ledger entry lines, trial balance, fiscal_years.
 - **Rate limit**: 25 requests per 5-second window per token. If you get HTTP 429, wait for the `retry-after` header value
 - **Create dependencies first**: create customer before referencing in invoice, upload file before referencing as attachment
 - **Content-Type**: `application/json` for POST/PUT requests
@@ -178,8 +179,6 @@ Before querying the API, reason about what the user actually needs from a busine
 | Categories | `GET /categories` | `GET /categories/{id}` | `POST /categories` | `PUT /categories/{id}` | |
 | Category Groups | `GET /category_groups` | `GET /category_groups/{id}` | `POST /category_groups` | `PUT /category_groups/{id}` | |
 | File Attachments | | `GET /ledger_attachments/{id}` | `POST /ledger_attachments` | | |
-| Enums | `GET /enums/{type}` | | | | vat_rates, units, currencies, countries |
-
 All paths are relative to `https://app.pennylane.com/api/external/v2`.
 
 ## curl Patterns
@@ -198,6 +197,14 @@ curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" "https://..." | jq .
 ```bash
 response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
   "https://app.pennylane.com/api/external/v2/{resource}?limit=50") && echo "$response" | jq .
+```
+
+### List ledger resources (journals, ledger_accounts, ledger_entries, fiscal_years)
+**Required**: include the `X-Use-2026-API-Changes: true` header (mandatory until April 8, 2026).
+```bash
+response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
+  -H "X-Use-2026-API-Changes: true" \
+  "https://app.pennylane.com/api/external/v2/{ledger_resource}?limit=50") && echo "$response" | jq .
 ```
 
 ### Get single resource
@@ -245,6 +252,9 @@ response=$(curl -s -H "Authorization: Bearer $PENNYLANE_API_KEY" \
 
 Continue while `has_more` is `true`. Inform the user of total progress.
 
+### Retry on 500 errors
+If a request returns HTTP 500, retry automatically up to 5 times with a 1-second pause between attempts. The API may return transient 500 errors. If it still fails after 5 retries, show the error to the user.
+
 ## Key Workflows
 
 ### Create a Customer Invoice
@@ -289,6 +299,8 @@ POST /customer_invoices
 - Ledger entries: `GET /ledger_entries?filter=[{"field":"date","operator":"gte","value":"2025-01-01"}]`
 - Specific account: `GET /ledger_accounts?filter=[{"field":"number","operator":"start_with","value":"411"}]`
 
+**Important**: All ledger GET requests require the header `-H "X-Use-2026-API-Changes: true"` (until April 8, 2026).
+
 ### Match Transactions
 
 - List unmatched transactions: `GET /transactions`
@@ -304,7 +316,7 @@ POST /customer_invoices
 | `FR_021` | 2.1% | Super-reduced |
 | `exempt` | 0% | Exempt |
 
-For other countries or full list: `GET /enums/vat_rates`
+For other countries, see [reference/enums.md](reference/enums.md).
 
 ## Error Handling
 
@@ -316,6 +328,7 @@ For other countries or full list: `GET /enums/vat_rates`
 | 404 | Not found | Check resource ID |
 | 422 | Validation error | Show details (amounts, VAT mismatch) |
 | 429 | Rate limited | Wait `retry-after` seconds, then retry |
+| 500 | Server error | Retry automatically (max 5 attempts, wait 1 second between each). The API may return transient 500 errors lasting a few milliseconds. |
 
 Always show error messages to the user with context.
 
@@ -325,6 +338,7 @@ Always show error messages to the user with context.
 - **NEVER delete any resource** (customer, supplier, invoice, ledger entry, product, etc.) unless the user has **explicitly and unambiguously** requested the deletion, naming the specific resource. A vague instruction like "clean up" is NOT sufficient.
 - **NEVER finalize an invoice** without explicit user approval. Finalization is **irreversible** in Pennylane.
 - **NEVER execute bulk write operations** (creating, updating, or deleting multiple resources in a loop) without listing every item first and getting explicit approval for the batch.
+- **NEVER update a field with an empty string `""`** without explicit user confirmation. Sending `""` in a PUT request effectively erases the field data — this is functionally equivalent to deletion.
 - **NEVER store, log, or display the full API key**. If you need to reference it, show only the last 4 characters (e.g. `...Vmw`).
 
 ### Required confirmations
@@ -356,6 +370,6 @@ If the rules file is empty, warn the user that accounting validation is limited 
 ## Reference
 
 For detailed endpoint schemas, see [reference/endpoints.md](reference/endpoints.md).
-For enum values (VAT, units, currencies), see [reference/enums.md](reference/enums.md).
+For enum values (VAT rates, units, currencies, payment statuses), see [reference/enums.md](reference/enums.md). Note: the API v2 does not provide enum endpoints — these values are maintained in the reference file.
 For practical examples, see [reference/examples.md](reference/examples.md).
 For accounting rules and standards, see [reference/accounting-rules.md](reference/accounting-rules.md).
